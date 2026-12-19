@@ -3,7 +3,7 @@
  * Module Name: TrafficLens
  * Module ID: trafficlens
  * Description: Shows the last 30 days of visitor traffic from TrafficLens, plus this week's page views and the current live visitor count.
- * Version: 1.2
+ * Version: 1.3
  * Default W: 12
  * Default H: 4
  */
@@ -306,11 +306,23 @@ $live_countries = $data['live_countries'] ?? [];
 	}
 
 	<?php if ($has_data): ?>
-	buildChart(
-		<?php echo json_encode($chart_labels); ?>,
-		<?php echo json_encode($data['uniques']); ?>,
-		<?php echo json_encode($data['views']); ?>
-	);
+	var initialLabels  = <?php echo json_encode($chart_labels); ?>;
+	var initialUniques = <?php echo json_encode($data['uniques']); ?>;
+	var initialViews   = <?php echo json_encode($data['views']); ?>;
+
+	function initInitialChart() {
+		// Wait a frame so GridStack finishes sizing the grid item
+		requestAnimationFrame(function () {
+			buildChart(initialLabels, initialUniques, initialViews);
+			if (chart) chart.resize();
+		});
+	}
+
+	if (document.readyState === 'complete') {
+		initInitialChart();
+	} else {
+		window.addEventListener('load', initInitialChart);
+	}
 	<?php endif; ?>
 
 	function formatLabel(label, isHourly) {
